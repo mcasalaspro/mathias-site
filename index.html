@@ -466,6 +466,8 @@ p{ margin:0 0 1em; }
 }
 .palmares__itens li:hover{ background:rgba(201,162,75,.05); padding-left:12px; }
 .palmares .feito{ font-size:1.02rem; line-height:1.42; color:var(--marfim); }
+.palmares .fonte{ font-size:.8rem; color:var(--ouro); text-decoration:none; border-bottom:1px solid rgba(201,162,75,.45); white-space:nowrap; }
+.palmares .fonte:hover{ color:var(--ouro-claro); border-bottom-color:var(--ouro-claro); }
 .palmares .feito i{ font-style:normal; color:var(--nevoa); }
 .palmares__itens li{ grid-template-columns:1fr auto; }
 .feito__link{
@@ -1779,7 +1781,10 @@ const PADRAO = {
       const itens = porAno[ano].map(c=>{
         const local = c.local ? ' <i>· '+esc(TR(c,"local"))+'</i>' : "";
         const selo  = c.selo ? '<span class="'+(classe[c.tipo] || "tag")+'">'+esc(TR(c,"selo"))+'</span>' : "";
-        return '<li><span class="feito">'+esc(TR(c,"texto"))+local+'</span>'+selo+'</li>';
+        /* Fonte oficial opcional: "fonte": { "veiculo": "...", "url": "..." } */
+        const fonte = (c.fonte && c.fonte.url)
+          ? ' <a class="fonte" href="'+esc(c.fonte.url)+'" target="_blank" rel="noopener">'+esc(T("palmares.fonte","fonte"))+': '+esc(c.fonte.veiculo || "")+' \u2197</a>' : "";
+        return '<li><span class="feito">'+esc(TR(c,"texto"))+local+fonte+'</span>'+selo+'</li>';
       }).join("");
       return '<li><p class="palmares__ano"><b>'+esc(ano)+'</b>'+rotulo+'</p><ul class="palmares__itens">'+itens+'</ul></li>';
     }).join("");

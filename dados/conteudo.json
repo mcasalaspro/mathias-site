@@ -110,7 +110,13 @@
       "local_en": "Portugal",
       "local_it": "Portogallo",
       "selo_en": "IM norm",
-      "selo_it": "Norma di MI"
+      "selo_it": "Norma di MI",
+      "fonte": {
+        "veiculo": "Federação Portuguesa de Xadrez",
+        "titulo": "Indiano Al Muthaiah foi o 'farol' em Leça",
+        "data": "2026-08-06",
+        "url": "https://fpx.pt/site/nacional/noticias/noticia/06-08-2026/indiano-al-muthaiah-foi-o-farol-em-leca"
+      }
     },
     {
       "ano": "2026",
