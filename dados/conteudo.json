@@ -9,19 +9,19 @@
       "rotulo_it": "Rating FIDE"
     },
     {
-      "valor": 547,
+      "valor": 560,
       "rotulo": "Partidas clássicas",
       "rotulo_en": "Classical games",
       "rotulo_it": "Partite classiche"
     },
     {
-      "valor": 319,
+      "valor": 321,
       "rotulo": "Torneios disputados",
       "rotulo_en": "Tournaments played",
       "rotulo_it": "Tornei disputati"
     },
     {
-      "valor": 164,
+      "valor": 166,
       "rotulo": "Eventos presenciais",
       "rotulo_en": "In-person events",
       "rotulo_it": "Eventi in presenza"
@@ -44,7 +44,7 @@
     "metaResumo_it": "Ciò che sostiene allenamento, viaggi e iscrizioni durante l'anno",
     "_meta": "metaMensal: quanto se pretende arrecadar POR MÊS. apoioMensal: quanto já está garantido por mês.",
     "metaMensal": 2500,
-    "apoioMensal": 240,
+    "apoioMensal": 170,
     "escala": [
       2100,
       2440
