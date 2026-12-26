@@ -235,7 +235,7 @@ p{ margin:0 0 1em; }
   position:absolute; inset:0; width:100%; height:100%; max-width:none;
   object-fit:cover; object-position:center 30%;
   filter:saturate(.9) contrast(1.04);
-  opacity:0; transition:opacity 1.4s ease;
+  opacity:0;
 }
 .hero__fundo img.on{ opacity:1; }
 .hero::after{
@@ -317,7 +317,8 @@ p{ margin:0 0 1em; }
 /* ============ HISTÓRIA ============ */
 .historia__grid{ display:grid; grid-template-columns:minmax(0,.98fr) minmax(0,1.02fr); gap:clamp(30px,4.5vw,64px); align-items:center; }
 .historia__foto{ position:relative; margin-left:calc(-1 * var(--fuga)); }
-.historia__foto img{ width:100%; height:clamp(420px,50vw,760px); object-fit:cover; object-position:center 30%; border-radius:0 2px 2px 0; }
+.historia__foto .janela{ height:clamp(420px,50vw,760px); border-radius:0 2px 2px 0; }
+.historia__foto img{ object-position:center 30%; }
 .historia__foto figcaption{ padding-left:var(--fuga);
   font-family:var(--mono); font-size:.66rem; letter-spacing:.09em; text-transform:uppercase;
   color:var(--grafite2); margin-top:12px; line-height:1.5;
@@ -338,12 +339,13 @@ p{ margin:0 0 1em; }
   display:grid; grid-template-columns:1fr .9fr; align-items:end;
   margin-bottom:clamp(52px,6vw,84px);
 }
-.destaque img{
+.destaque .janela{
   grid-area:1/2/2/3; max-width:none;
   width:calc(100% + var(--fuga)); margin-right:calc(-1 * var(--fuga));
-  height:clamp(520px,64vw,880px); object-fit:cover; object-position:center 20%;
+  height:clamp(520px,64vw,880px);
   border-radius:2px 0 0 2px;
 }
+.destaque img{ object-position:center 20%; }
 .destaque__col{
   grid-area:1/1/2/2; position:relative; z-index:2; margin-right:clamp(-96px,-6vw,-40px);
   display:flex; flex-direction:column; justify-content:flex-end; gap:clamp(30px,4.5vw,58px);
@@ -862,7 +864,7 @@ p{ margin:0 0 1em; }
 .pauta a span{ font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--nevoa); white-space:nowrap; flex-shrink:0; }
 
 /* ============ VIRADA ENTRE OS DOIS ATOS ============ */
-.virada{ background:var(--noite); text-align:center; padding-block:clamp(52px,6.5vw,104px); }
+.virada{ background:var(--noite); text-align:center; padding-block:clamp(64px,8vw,120px) clamp(210px,25vw,370px); }
 .virada__divisor{ width:min(460px,74%); margin:0 auto clamp(24px,3vw,36px); opacity:.85; }
 .virada__txt{
   font-family:var(--serif); font-size:clamp(1.4rem,2.9vw,2.15rem); line-height:1.45;
@@ -906,6 +908,63 @@ p{ margin:0 0 1em; }
 .idiomas a:hover{ border-color:var(--ouro); color:var(--ouro); }
 .idiomas a[aria-current="true"]{ border-color:var(--ouro); color:var(--ouro); }
 
+/* ============ PROFUNDIDADE (paralaxe) ============
+   O script da rolagem só escreve a variável --py; todo o visual fica aqui.
+   Usa "translate" em vez de "transform" para não brigar com outros efeitos. */
+.janela{ position:relative; overflow:hidden; }
+.janela img{ position:absolute; inset:-8% 0 auto; width:100%; height:116%; max-width:none; object-fit:cover; translate:0 var(--py,0px); }
+.hero__fundo, .patro__camisa{ translate:0 var(--py,0px); }
+.hero__fundo img{ scale:1; transition:opacity 1.4s ease, scale 9s ease-out; }
+.hero__fundo img.on{ scale:1.07; }
+
+/* foto em pé, no computador: ocupa só a direita em vez de ser ampliada até estourar */
+@media (min-width:900px){
+  .hero__fundo img.em-pe{
+    left:auto; right:0; width:54%; object-position:center 18%;
+    -webkit-mask-image:linear-gradient(to right, transparent, #000 45%); mask-image:linear-gradient(to right, transparent, #000 45%);
+  }
+}
+
+/* fio de ouro no menu: quanto da página já foi lido */
+.progresso{
+  position:absolute; left:0; right:0; bottom:-1px; height:2px; pointer-events:none;
+  background:linear-gradient(90deg, rgba(201,162,75,.2), var(--ouro-claro)); transform:scaleX(var(--lido,0)); transform-origin:0 50%;
+}
+
+/* o tabuleiro em perspectiva, na passagem entre os dois atos */
+.virada{ position:relative; overflow:hidden; isolation:isolate; }
+.virada .env{ position:relative; z-index:2; }
+.virada__piso{
+  position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  perspective:520px; perspective-origin:50% 0;
+  -webkit-mask-image:linear-gradient(to bottom, transparent 46%, #000 72%, #000 76%, transparent 99%);
+          mask-image:linear-gradient(to bottom, transparent 46%, #000 72%, #000 76%, transparent 99%);
+}
+.virada__piso i{
+  position:absolute; left:50%; top:38%; width:3840px; height:2400px; margin-left:-1920px;
+  transform:rotateX(72deg) translateY(var(--py,0px)); transform-origin:50% 0;
+  background:
+    radial-gradient(900px 700px at 50% 30%, rgba(201,162,75,.20), transparent),
+    repeating-conic-gradient(#133653 0 25%, #081828 0 50%) 0 0/200px 200px;
+}
+.virada::after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:radial-gradient(60% 34% at 50% 47%, rgba(201,162,75,.15), transparent 72%);
+}
+
+@media (max-width:560px){ .virada__piso i{ background-size:auto, 120px 120px; } }
+
+/* anos fixos ao lado das conquistas enquanto a lista passa */
+@media (min-width:900px){
+  .palmares > li{ display:grid; grid-template-columns:minmax(150px,190px) 1fr; column-gap:clamp(20px,3vw,44px); padding-top:26px; border-top:1px solid var(--linha-esc); }
+  .palmares > li:first-child{ padding-top:0; border-top:0; }
+  .palmares > li + li{ margin-top:26px; }
+  .palmares__ano{ position:sticky; top:104px; align-self:start; flex-direction:column; gap:8px; padding:12px 0; border-bottom:0; }
+  .palmares__ano b{ font-size:clamp(2.2rem,3.6vw,3.1rem); }
+  .palmares__ano span{ text-indent:-1.48em; overflow:hidden; }
+  .palmares__itens li:last-child{ border-bottom:0; }
+}
+
 /* ============ REVELAÇÃO NO SCROLL ============ */
 .rev{ opacity:0; transform:translateY(18px); transition:opacity .7s ease, transform .7s cubic-bezier(.22,.8,.28,1); }
 .rev.vis{ opacity:1; transform:none; }
@@ -915,18 +974,19 @@ p{ margin:0 0 1em; }
   .historia__grid, .custos, .midia{ grid-template-columns:1fr; }
   .patro__camisa{ right:auto; left:50%; transform:translateX(-50%); width:128%; top:auto; bottom:5%; opacity:.55; }
   .historia__foto{ margin-left:calc(-1 * var(--fuga)); margin-right:calc(-1 * var(--fuga)); }
-  .historia__foto img{ border-radius:0; height:clamp(340px,62vw,520px); }
+  .historia__foto .janela{ border-radius:0; height:clamp(340px,62vw,520px); }
   .historia__foto figcaption{ padding-inline:var(--fuga); }
   .alcance__topo{ grid-template-columns:1fr; align-items:start; gap:26px; }
   .destaque{ display:flex; flex-direction:column; }
   .destaque__col{ display:contents; }
   .destaque__col h2{ order:1; margin-bottom:28px; max-width:18ch; }
-  .destaque img{
-    order:2; grid-area:auto; max-width:none; height:clamp(400px,86vw,620px); object-position:center 16%;
+  .destaque img{ object-position:center 16%; }
+  .destaque .janela{
+    order:2; grid-area:auto; max-width:none; height:clamp(400px,86vw,620px);
     width:calc(100% + 2 * var(--fuga)); margin-inline:calc(-1 * var(--fuga)); border-radius:0;
   }
   .destaque__txt{
-    order:3; margin:-56px clamp(0px,2vw,20px) 0; backdrop-filter:none; background:var(--noite);
+    order:3; position:relative; z-index:2; margin:-56px clamp(0px,2vw,20px) 0; backdrop-filter:none; background:var(--noite);
   }
   .diagonal{ display:none; }
 }
@@ -964,8 +1024,9 @@ p{ margin:0 0 1em; }
   .marca__txt small{ display:none; }
   .idioma__b{ width:24px; height:17px; }
   .idioma{ gap:4px; }
-  .hero{ min-height:min(88vh,720px); padding:100px 0 clamp(32px,7vw,52px); }
-  .hero__fundo img{ object-position:center 22%; }
+  .hero{ min-height:0; flex-direction:column; align-items:stretch; padding:min(76vw,340px) 0 clamp(26px,6vw,40px); }
+  .hero__fundo{ bottom:34%; }
+  .hero__fundo img{ object-position:var(--foco,62%) 22%; }
   .hero h1{ font-size:clamp(1.85rem,8.4vw,2.5rem); line-height:1.03; max-width:none; margin-bottom:18px; }
   .hero .lede{ font-size:.97rem; line-height:1.5; margin-bottom:24px; }
   .selo-abertura{
@@ -975,9 +1036,9 @@ p{ margin:0 0 1em; }
   .selo-abertura .pulso{ position:absolute; left:11px; top:1.15em; }
   .hero .duplo .btn{ flex:1 1 100%; }
   .hero::after{ background:
-    linear-gradient(to top, var(--noite) 6%, rgba(7,21,35,.82) 46%, rgba(7,21,35,.68) 100%),
-    linear-gradient(to bottom, rgba(7,21,35,.92) 0%, rgba(7,21,35,.2) 34%); }
-  .hero__cred{ position:static; margin:24px 0 0; }
+    linear-gradient(to top, var(--noite) 52%, rgba(7,21,35,.55) 68%, rgba(7,21,35,.08) 84%),
+    linear-gradient(to bottom, rgba(7,21,35,.88) 0%, rgba(7,21,35,.1) 20%); }
+  .hero__cred{ position:relative; right:auto; bottom:auto; margin:22px 0 0; padding-inline:var(--gutter); }
   .trilho{ margin-top:70px; }
   .marco__lb{ max-width:78px; font-size:.6rem; }
   .marco__lb b{ font-size:.88rem; }
@@ -1037,6 +1098,7 @@ p{ margin:0 0 1em; }
     </nav>
 
   </div>
+  <i class="progresso" aria-hidden="true"></i>
 </header>
 
 <main id="conteudo">
@@ -1108,8 +1170,8 @@ p{ margin:0 0 1em; }
 
     <div class="historia__grid">
       <figure class="historia__foto rev">
-        <img src="assets/mathias-retrato.jpg" width="1000" height="1250" loading="lazy"
-             alt="Mathias sentado diante do tabuleiro no Torneo Internacional Cidade de Pontevedra, na Espanha.">
+        <div class="janela" data-janela><img src="assets/mathias-retrato.jpg" width="1000" height="1250" loading="lazy"
+             alt="Mathias sentado diante do tabuleiro no Torneo Internacional Cidade de Pontevedra, na Espanha."></div>
         <figcaption data-t="historia.legenda">Torneo Internacional Cidade de Pontevedra · Espanha, 4 a 11 de julho de 2026</figcaption>
       </figure>
 
@@ -1135,8 +1197,8 @@ p{ margin:0 0 1em; }
   <div class="env">
     <p class="casa rev"><span data-t="casa.c3">As conquistas</span></p>
     <article class="destaque rev">
-      <img src="assets/mathias-leca.jpg" width="1000" height="1563" loading="lazy"
-           alt="Mathias com a medalha, o troféu e o certificado de norma do Leça Chess Open, em Portugal.">
+      <div class="janela" data-janela><img src="assets/mathias-leca.jpg" width="1000" height="1563" loading="lazy"
+           alt="Mathias com a medalha, o troféu e o certificado de norma do Leça Chess Open, em Portugal."></div>
       <div class="destaque__col">
         <h2 data-t="conquistas.h2">O que ele já fez no tabuleiro</h2>
         <div class="destaque__txt">
@@ -1310,6 +1372,7 @@ p{ margin:0 0 1em; }
 
 <!-- ==================== VIRADA: fim do atleta, começo do apoio ==================== -->
 <section class="virada" aria-hidden="false">
+  <div class="virada__piso" aria-hidden="true"><i></i></div>
   <div class="env">
     <img class="virada__divisor" src="assets/divisor-peao.png" width="1400" height="78" alt="" loading="lazy">
     <p class="virada__txt" data-t="virada.txt">Até aqui, o que ele já fez.<br>
@@ -1723,6 +1786,37 @@ const PADRAO = {
     });
   }, { passive:true });
 
+  /* ---------------- paralaxe ----------------
+     Um único laço por quadro de tela. Só mexe no que está visível e
+     fica desligado para quem pediu menos movimento no aparelho. */
+  (function profundidade(){
+    const barra = $(".progresso"), fundo = $("#heroFundo"), hero = $("#hero");
+    const camadas = $$("[data-janela]").map(el=>({ el, alvo:$("img",el), f:(p,h)=> p * h * .075 }));
+    const piso = $(".virada__piso i"), camisa = $(".patro__camisa");
+    if (piso)   camadas.push({ el:$(".virada"), alvo:piso,   f:p=> p * 200 - 300 });
+    if (camisa) camadas.push({ el:$("#patrocinio"), alvo:camisa, f:p=> p * -70 });
+
+    let marcado = false;
+    function quadro(){
+      marcado = false;
+      const y = scrollY, alt = innerHeight, total = document.documentElement.scrollHeight - alt;
+      if (barra) barra.style.setProperty("--lido", total > 0 ? Math.min(1, y/total).toFixed(4) : 0);
+      if (calmo) return;
+      if (fundo && y < hero.offsetHeight) fundo.style.setProperty("--py", (y * .28).toFixed(1) + "px");
+      camadas.forEach(c=>{
+        const r = c.el.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > alt + 80) return;
+        /* p vai de -1 (entrando por baixo) a 1 (saindo por cima) */
+        const p = Math.max(-1, Math.min(1, 1 - 2 * (r.bottom / (alt + r.height))));
+        c.alvo.style.setProperty("--py", c.f(p, r.height).toFixed(1) + "px");
+      });
+    }
+    const pede = ()=>{ if (!marcado){ marcado = true; requestAnimationFrame(quadro); } };
+    addEventListener("scroll", pede, { passive:true });
+    addEventListener("resize", pede);
+    quadro();
+  })();
+
   /* ---------------- contadores ---------------- */
   function conta(el){
     const alvo = +el.dataset.conta, dur = 1400, ini = performance.now();
@@ -1949,11 +2043,17 @@ const PADRAO = {
     /* Começa numa foto sorteada: cada visita abre com uma imagem diferente. */
     let i = Math.floor(Math.random() * fotos.length);
 
+    /* No celular a foto do topo é cortada nos lados. O foco diz que ponto dela
+       (0% esquerda, 100% direita) fica à vista, para o Mathias não sair do quadro. */
+    const FOCO = { "01_floripa-blitz-abertura.jpg":"58%", "03_retrato.jpg":"82%", "04_Manaus.jpg":"97%" };
+
     fundo.innerHTML = "";
     const camadas = fotos.map((f,k)=>{
       const img = document.createElement("img");
       img.alt = "";
       img.decoding = "async";
+      img.onload = ()=> img.classList.toggle("em-pe", img.naturalHeight > img.naturalWidth);
+      if (FOCO[f.arquivo]) img.style.setProperty("--foco", FOCO[f.arquivo]);
       if (k === i){ img.src = "assets/hero/" + f.arquivo; img.className = "on"; img.fetchPriority = "high"; }
       fundo.appendChild(img);
       return img;
