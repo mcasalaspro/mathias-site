@@ -78,12 +78,31 @@ echo(
 :repo_ok
 
 rem ---------- 4. ha algo para enviar? ----------
+rem Um envio anterior pode ter parado no meio. Desfaz a parada e volta ao ultimo
+rem estado salvo: o que ja estava salvo continua salvo e segue neste envio.
+if exist ".git\rebase-merge" goto destravar
+if exist ".git\rebase-apply" goto destravar
+if exist ".git\MERGE_HEAD" git merge --abort
+goto verificar
+
+:destravar
+echo  O envio anterior parou no meio. Destravando...
+rem Volta para a "main" e recupera os arquivos salvos nela, menos este aqui, que
+rem esta em uso e nao pode ser regravado enquanto roda.
+git rebase --quit
+git symbolic-ref HEAD refs/heads/main
+git reset -q
+git checkout -q HEAD -- . ":(exclude)PUBLICAR.bat"
+if errorlevel 1 goto erro_junta
+echo(
+
+:verificar
 echo  Verificando o que mudou...
 git add -A
 
 set "MUDOU="
 for /f "delims=" %%A in ('git status --porcelain 2^>nul') do set "MUDOU=1"
-if not defined MUDOU goto nada_mudou
+if not defined MUDOU goto enviar
 
 echo(
 git status --short
@@ -94,26 +113,51 @@ set /p "MSG=   Descreva a mudanca (ou so tecle Enter): "
 if "!MSG!"=="" set "MSG=Atualiza o site"
 
 git commit -q -m "!MSG!"
+if errorlevel 1 git commit -q -m "Atualiza o site"
+if errorlevel 1 goto erro_junta
 
 rem ---------- 5. enviar ----------
+:enviar
 echo(
 echo  Enviando para o GitHub...
 echo  Se abrir uma janela pedindo login, entre com a sua conta do GitHub.
 echo(
+if defined PRIMEIRAVEZ goto empurrar
 
-git push -u origin main
-if errorlevel 1 goto tentar_juntar
-goto sucesso
+set "TENTATIVA=0"
+:tentar
+set /a TENTATIVA+=1
+git fetch -q origin main
+if errorlevel 1 goto erro_push
 
-:tentar_juntar
-echo(
-echo  O GitHub tem algo que nao esta nesta pasta. Juntando as duas versoes...
-echo(
-git pull --rebase origin main
-if errorlevel 1 goto erro_push
+rem Quantas mudancas ha aqui que o GitHub nao tem, e o contrario.
+set "AQUI=0"
+set "LA=0"
+for /f %%A in ('git rev-list --count origin/main..HEAD') do set "AQUI=%%A"
+for /f %%A in ('git rev-list --count HEAD..origin/main') do set "LA=%%A"
+if "!LA!"=="0" goto junto
+
+rem O GitHub atualiza os numeros dos videos todo dia. "merge" traz so essas
+rem mudancas; o antigo "pull --rebase" regravava todos os arquivos e travava.
+echo  Trazendo as atualizacoes automaticas do GitHub...
+git merge -q --no-edit origin/main
+if not errorlevel 1 goto junto
+
+rem Se o unico conflito for o alcance dos videos, vale o do GitHub, mais recente.
+git checkout --theirs -- dados/alcance.json >nul 2>&1
+git add dados/alcance.json >nul 2>&1
+git commit -q --no-edit
+if errorlevel 1 goto erro_junta
+
+:junto
+if "!AQUI!"=="0" goto nada_mudou
+
+:empurrar
 git push -u origin main
-if errorlevel 1 goto erro_push
-goto sucesso
+if not errorlevel 1 goto sucesso
+if defined PRIMEIRAVEZ goto erro_push
+if !TENTATIVA! LSS 3 goto tentar
+goto erro_push
 
 rem ============================================================
 :sucesso
@@ -152,7 +196,7 @@ echo(
 goto fim
 
 :sem_git
-echo  [!] Nao encontrei o Git neste computador.
+echo  [X] Nao encontrei o Git neste computador.
 echo(
 echo      Procurei no PATH e nestas pastas:
 echo        %ProgramFiles%\Git\cmd\git.exe
@@ -168,9 +212,19 @@ echo      de Notas e acrescente o caminho na lista do topo.
 echo(
 goto fim
 
+:erro_junta
+git merge --abort >nul 2>&1
+echo(
+echo  [X] O mesmo arquivo foi mudado aqui e no GitHub, e nao consegui juntar.
+echo      Nada foi perdido: suas alteracoes estao salvas neste computador.
+echo      Mande uma foto desta tela para quem cuida do site.
+echo(
+git status --short
+goto fim
+
 :erro_push
 echo(
-echo  [!] O envio falhou. Causas mais comuns:
+echo  [X] O envio falhou. Causas mais comuns:
 echo(
 echo      - A URL do repositorio esta errada.
 echo        Confira com:  git remote -v
@@ -179,9 +233,7 @@ echo(
 echo      - O login do GitHub foi recusado ou cancelado.
 echo        Rode este arquivo de novo e complete o login no navegador.
 echo(
-echo      - O repositorio foi criado com README.
-echo        Nesse caso o script ja tentou juntar as versoes e nao conseguiu.
-echo        Apague o repositorio no GitHub, crie outro vazio e rode de novo.
+echo      Suas alteracoes continuam salvas neste computador.
 echo(
 goto fim
 
