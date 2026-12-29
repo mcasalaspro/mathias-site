@@ -251,6 +251,23 @@
   ],
   "imprensa": [
     {
+      "grupo": "Campeonato Brasileiro Absoluto · Teresina, 2026",
+      "itens": [
+        {
+          "titulo": "Fier é hexacampeão brasileiro; rodada final decide segunda vaga olímpica e pode consagrar Casalaspro como MI",
+          "veiculo": "CBX",
+          "url": "https://cbx.org.br/destaques/4451/fier-e-hexacampeao-brasileiro-rodada-final-decide-segunda-vaga-olimpica-e-pode"
+        },
+        {
+          "titulo": "93º Campeonato Brasileiro de Xadrez 2026",
+          "veiculo": "Carevchess",
+          "url": "https://carevchess.com.br/93o-campeonato-brasileiro-de-xarez-2026/"
+        }
+      ],
+      "grupo_en": "Brazilian Absolute Championship · Teresina, 2026",
+      "grupo_it": "Campionato Brasiliano Assoluto · Teresina, 2026"
+    },
+    {
       "grupo": "V Manaus Chess Open · Manaus, 2026",
       "itens": [
         {
