@@ -2255,6 +2255,19 @@ const PADRAO = {
 
     if (!lista.length){ mostraViews(0, 0); return; }
 
+    /* Ordem de publicação. A data vem de dados/alcance.json; vídeo que ainda não
+       tem data fica no fim, na ordem da lista, até a rotina do alcance rodar. */
+    const ordem = (cfg && cfg.ordem) || "recentes";
+    if (ordem !== "lista"){
+      const data = v => Date.parse((((pronto && pronto.porVideo) || {})[v.id] || {}).publicadoEm) || 0;
+      const sinal = ordem === "antigos" ? 1 : -1;
+      lista.sort((a,b)=>{
+        const x = data(a), y = data(b);
+        if (!x || !y) return (x ? 0 : 1) - (y ? 0 : 1);
+        return sinal * (x - y);
+      });
+    }
+
     const grade = document.createElement("div");
     grade.className = "videos__grid";
     lista.forEach(v=> grade.appendChild(cartao(v, false)));

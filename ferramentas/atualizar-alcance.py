@@ -177,6 +177,8 @@ def main():
             "titulo": (v.get("snippet", {}) or {}).get("title", ""),
             "views": nv,
             "curtidas": nl if tem_like else None,
+            # usada pelo site para pôr o mosaico em ordem de publicação
+            "publicadoEm": (v.get("snippet", {}) or {}).get("publishedAt", ""),
         }
 
     faltando = [i for i in ids if i not in por_video]

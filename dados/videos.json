@@ -1,9 +1,11 @@
 {
-  "_leia": "Cole a URL do vídeo em 'videos' e salve. Aceita qualquer formato do YouTube: youtube.com/watch?v=, youtu.be/, /shorts/ ou /embed/. Não precisam ser do canal do Mathias — qualquer vídeo público sobre ele entra. O primeiro da lista aparece grande no mosaico.",
+  "_leia": "Cole a URL do vídeo em 'videos' e salve. Aceita qualquer formato do YouTube: youtube.com/watch?v=, youtu.be/, /shorts/ ou /embed/. Não precisam ser do canal do Mathias — qualquer vídeo público sobre ele entra.",
   "_titulos": "Se 'apiKeyYouTube' estiver preenchida, os títulos vêm direto do YouTube e você não precisa escrever nada. Sem a chave, use a forma { \"url\": \"...\", \"titulo\": \"...\" } para dar nome ao vídeo.",
   "apiKeyYouTube": "",
   "_viewsManual": "Total de visualizações somado à mão. Só é usado quando não há chave de API. Enquanto viewsManual e curtidasManual forem 0 e não houver chave, os dois contadores não aparecem no site — de propósito, para nunca exibir número inventado. Abrindo o site em localhost aparece um aviso lembrando disso.",
   "viewsManual": 0,
+  "_ordem": "Ordem do mosaico pela data de publicação no YouTube. 'recentes' mostra o mais novo primeiro; 'antigos' mostra o mais velho primeiro; 'lista' respeita a ordem escrita abaixo. As datas chegam sozinhas pela rotina que atualiza o alcance.",
+  "ordem": "recentes",
   "videos": [
     "https://www.youtube.com/watch?v=lKhA28R0QIs",
     "https://youtu.be/ftgrqlXNrY8",
@@ -27,7 +29,8 @@
 	"https://youtu.be/0wR2UtRH5Hk",
 	"https://youtu.be/BIVyWLLKypU",
 	"https://www.youtube.com/shorts/9xrj7k-sCGY",
-	"https://youtu.be/YnndK4rq6RE"
+	"https://youtu.be/YnndK4rq6RE",
+	"https://www.youtube.com/watch?v=OatUKE7NeJ4"
   ],
   "_curtidasManual": "Total de curtidas somado à mão. Só é usado quando não há chave de API, igual ao viewsManual.",
   "curtidasManual": 0,
